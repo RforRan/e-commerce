@@ -104,9 +104,9 @@
                                     <div class="d-flex align-items-center gap-3">
                                         <div class="product-box">
                                             @if ($product->thumbnail)
-                                                <img src="{{ asset('storage/' . $product->thumbnail) }}" alt="{{ $product->name }}">
+                                                <img src="{{ asset('storage/' . $product->thumbnail) }}" alt="{{ $product->name }}" style="object-fit: cover;">
                                             @else
-                                                <img src="{{ asset('admin/images/products/01.webp') }}" alt="{{ $product->name }}">
+                                                <img src="{{ asset('admin/images/products/01.webp') }}" alt="{{ $product->name }}" style="object-fit: cover;">
                                             @endif
                                         </div>
                                         <div class="product-info">
@@ -115,7 +115,7 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td>${{ number_format((float) $product->regular_price, 2) }}</td>
+                                <td>{{ $product->formatted_price }}</td>
                                 <td>{{ $product->category?->name ?? '-' }}</td>
                                 <td>
                                     <span class="fw-bold">{{ $product->stock }}</span>

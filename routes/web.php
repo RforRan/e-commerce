@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('landing.index');
 Route::get('/shop', [ShopController::class, 'index'])->name('landing.shop');
 Route::get('/product', [ProductController::class, 'index'])->name('landing.product');
+Route::get('/product/{product:slug}', [ProductController::class, 'show'])->name('landing.product.show');
 Route::get('/cart', [CartController::class, 'index'])->name('landing.cart');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('landing.checkout');
 Route::get('/contact', [ContactController::class, 'index'])->name('landing.contact');

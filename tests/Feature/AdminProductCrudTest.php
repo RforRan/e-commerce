@@ -40,7 +40,7 @@ class AdminProductCrudTest extends TestCase
             'name' => 'Kemeja Linen Pria',
             'category_id' => $menCategory->id,
             'description' => 'Bahan adem nyaman dipakai.',
-            'regular_price' => '150.00',
+            'regular_price' => '150000',
             'stock' => 25,
             'brand' => 'FashiWear',
             'status' => 'published',
@@ -58,6 +58,7 @@ class AdminProductCrudTest extends TestCase
         $product = Product::query()->with(['images', 'variants', 'tags'])->firstOrFail();
         $this->assertSame('Kemeja Linen Pria', $product->name);
         $this->assertSame('kemeja-linen-pria', $product->slug);
+        $this->assertSame('Rp 150.000', $product->formatted_price);
         $this->assertSame('FashiWear', $product->brand);
         $this->assertSame('published', $product->status);
         $this->assertNotNull($product->thumbnail);
@@ -65,6 +66,10 @@ class AdminProductCrudTest extends TestCase
         $this->assertCount(2, $product->images);
         $this->assertCount(2, $product->variants);
         $this->assertCount(3, $product->tags);
+
+        $indexResponse = $this->get(route('admin.product'));
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertSee('Rp 150.000');
 
         $editResponse = $this->get(route('admin.product.edit', $product));
         $editResponse->assertStatus(200);

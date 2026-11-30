@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Product;
 use Database\Seeders\CategorySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -14,6 +16,16 @@ class LayoutsAndRoutesTest extends TestCase
     {
         parent::setUp();
         $this->seed(CategorySeeder::class);
+
+        $menCategory = Category::query()->where('slug', 'men')->firstOrFail();
+        Product::query()->create([
+            'category_id' => $menCategory->id,
+            'name' => 'Sample Route Product',
+            'slug' => 'sample-route-product',
+            'regular_price' => 100000,
+            'stock' => 5,
+            'status' => 'published',
+        ]);
     }
 
     public function test_landing_routes(): void

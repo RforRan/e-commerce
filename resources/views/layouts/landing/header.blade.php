@@ -5,11 +5,11 @@
                 <div class="ht-left">
                     <div class="mail-service">
                         <i class=" fa fa-envelope"></i>
-                        hello.colorlib@gmail.com
+                        ecommerce@gmail.com
                     </div>
                     <div class="phone-service">
                         <i class=" fa fa-phone"></i>
-                        +65 11.188.888
+                        +628123456789
                     </div>
                 </div>
                 <div class="ht-right">
@@ -37,17 +37,17 @@
                     <div class="col-lg-2 col-md-2">
                         <div class="logo">
                             <a href="{{ route('landing.index') }}">
-                                <img src="{{ asset('landing/img/logo.png') }}" alt="">
+                                <img src="{{ asset('landing/img/fashstore.png') }}" alt="FashStore">
                             </a>
                         </div>
                     </div>
                     <div class="col-lg-7 col-md-7">
                         <div class="advanced-search">
                             <button type="button" class="category-btn">All Categories</button>
-                            <div class="input-group">
-                                <input type="text" placeholder="What do you need?">
-                                <button type="button"><i class="ti-search"></i></button>
-                            </div>
+                            <form action="{{ route('landing.shop') }}" method="GET" class="input-group">
+                                <input type="text" name="search" value="{{ request('search') }}" placeholder="What do you need?">
+                                <button type="submit"><i class="ti-search"></i></button>
+                            </form>
                         </div>
                     </div>
                     <div class="col-lg-3 text-right col-md-3">
@@ -117,26 +117,20 @@
                         <i class="ti-menu"></i>
                         <span>All departments</span>
                         <ul class="depart-hover">
-                            <li class="active"><a href="#">Women’s Clothing</a></li>
-                            <li><a href="#">Men’s Clothing</a></li>
-                            <li><a href="#">Underwear</a></li>
-                            <li><a href="#">Kid's Clothing</a></li>
-                            <li><a href="#">Brand Fashion</a></li>
-                            <li><a href="#">Accessories/Shoes</a></li>
-                            <li><a href="#">Luxury Brands</a></li>
-                            <li><a href="#">Brand Outdoor Apparel</a></li>
+                            <li><a href="{{ route('landing.shop') }}">All Products</a></li>
+                            <li><a href="{{ route('landing.shop', ['category' => 'women']) }}">Women’s Clothing</a></li>
+                            <li><a href="{{ route('landing.shop', ['category' => 'men']) }}">Men’s Clothing</a></li>
                         </ul>
                     </div>
                 </div>
                 <nav class="nav-menu mobile-menu">
                     <ul>
-                        <li class="active"><a href="{{ route('landing.index') }}">Home</a></li>
-                        <li><a href="{{ route('landing.shop') }}">Shop</a></li>
+                        <li class="{{ request()->routeIs('landing.index') ? 'active' : '' }}"><a href="{{ route('landing.index') }}">Home</a></li>
+                        <li class="{{ request()->routeIs('landing.shop') ? 'active' : '' }}"><a href="{{ route('landing.shop') }}">Shop</a></li>
                         <li><a href="#">Collection</a>
                             <ul class="dropdown">
-                                <li><a href="#">Men's</a></li>
-                                <li><a href="#">Women's</a></li>
-                                <li><a href="#">Kid's</a></li>
+                                <li><a href="{{ route('landing.shop', ['category' => 'men']) }}">Men's</a></li>
+                                <li><a href="{{ route('landing.shop', ['category' => 'women']) }}">Women's</a></li>
                             </ul>
                         </li>
                         <li><a href="./blog.html">Blog</a></li>

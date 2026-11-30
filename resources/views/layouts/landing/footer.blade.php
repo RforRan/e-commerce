@@ -5,12 +5,12 @@
                 <div class="col-lg-3">
                     <div class="footer-left">
                         <div class="footer-logo">
-                            <a href="#"><img src="{{ asset('landing/img/footer-logo.png') }}" alt=""></a>
+                            <a href="{{ route('landing.index') }}"><img src="{{ asset('landing/img/fashstore.png') }}" alt="FashStore"></a>
                         </div>
                         <ul>
-                            <li>Address: 60-49 Road 11378 New York</li>
-                            <li>Phone: +65 11.188.888</li>
-                            <li>Email: hello.colorlib@gmail.com</li>
+                            <li>Address: Semarang City, Central Java, Indonesia</li>
+                            <li>Phone: +628123456789</li>
+                            <li>Email: ecommerce@gmail.com</li>
                         </ul>
                         <div class="footer-social">
                             <a href="#"><i class="fa fa-facebook"></i></a>
