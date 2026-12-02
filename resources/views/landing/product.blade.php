@@ -54,36 +54,49 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="product-details">
+                                @php
+                                    $isWishlisted = in_array($product->id, $headerWishlistProductIds ?? [], true);
+                                @endphp
                                 <div class="pd-title">
                                     <span>{{ $product->category?->name ?? 'Uncategorized' }}</span>
                                     <h3>{{ $product->name }}</h3>
-                                    <a href="#" class="heart-icon"><i class="icon_heart_alt"></i></a>
+                                    <form action="{{ route('landing.wishlist.toggle', $product) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="heart-icon border-0 bg-transparent p-0" style="cursor: pointer;" title="{{ $isWishlisted ? 'Hapus dari Wishlist' : 'Tambah ke Wishlist' }}">
+                                            <i class="{{ $isWishlisted ? 'icon_heart text-danger' : 'icon_heart_alt' }}"></i>
+                                        </button>
+                                    </form>
                                 </div>
                                 <div class="pd-desc">
                                     <p>{{ $product->description ?: 'Belum ada deskripsi produk.' }}</p>
                                     <h4>{{ $product->formatted_price }}</h4>
                                 </div>
 
-                                @if ($product->variants->isNotEmpty())
-                                    <div class="pd-size-choose">
-                                        @foreach ($product->variants as $index => $variant)
-                                            @php $variantId = 'pd-size-' . $variant->id; @endphp
-                                            <div class="sc-item">
-                                                <input type="radio" name="selected_size" value="{{ $variant->size }}" id="{{ $variantId }}"
-                                                       {{ $index === 0 ? 'checked' : '' }}>
-                                                <label for="{{ $variantId }}" class="{{ $index === 0 ? 'active' : '' }}"
-                                                       title="Stok: {{ $variant->stock }}">{{ $variant->size }}</label>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                @endif
+                                <form action="{{ route('landing.cart.store') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="product_id" value="{{ $product->id }}">
 
-                                <div class="quantity">
-                                    <div class="pro-qty">
-                                        <input type="text" value="1">
+                                    @if ($product->variants->isNotEmpty())
+                                        <div class="pd-size-choose">
+                                            @foreach ($product->variants as $index => $variant)
+                                                @php $variantId = 'pd-size-' . $variant->id; @endphp
+                                                <div class="sc-item">
+                                                    <input type="radio" name="size" value="{{ $variant->size }}" id="{{ $variantId }}"
+                                                           {{ $index === 0 ? 'checked' : '' }}>
+                                                    <label for="{{ $variantId }}" class="{{ $index === 0 ? 'active' : '' }}"
+                                                           title="Stok: {{ $variant->stock }}">{{ $variant->size }}</label>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
+                                    <div class="quantity">
+                                        <div class="pro-qty">
+                                            <input type="text" name="quantity" value="1">
+                                        </div>
+                                        <button type="submit" class="primary-btn pd-cart border-0" style="cursor: pointer;">Add To Cart</button>
                                     </div>
-                                    <a href="{{ route('landing.cart') }}" class="primary-btn pd-cart">Add To Cart</a>
-                                </div>
+                                </form>
 
                                 <ul class="pd-tags">
                                     <li><span>CATEGORIES</span>: {{ $product->category?->name ?? '-' }}</li>

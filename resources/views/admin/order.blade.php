@@ -4,268 +4,142 @@
 
 @section('content')
 <!--breadcrumb-->
-				<div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
-					<div class="breadcrumb-title pe-3">eCommerce</div>
-					<div class="ps-3">
-						<nav aria-label="breadcrumb">
-							<ol class="breadcrumb mb-0 p-0">
-								<li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
-								</li>
-								<li class="breadcrumb-item active" aria-current="page">Products</li>
-							</ol>
-						</nav>
-					</div>
-					<div class="ms-auto">
-						<div class="btn-group">
-							<button type="button" class="btn btn-primary">Settings</button>
-							<button type="button" class="btn btn-primary split-bg-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">	<span class="visually-hidden">Toggle Dropdown</span>
-							</button>
-							<div class="dropdown-menu dropdown-menu-right dropdown-menu-lg-end">	
-                <a class="dropdown-item" href="javascript:;">Action</a>
-								<a class="dropdown-item" href="javascript:;">Another action</a>
-								<a class="dropdown-item" href="javascript:;">Something else here</a>
-								<div class="dropdown-divider"></div>	<a class="dropdown-item" href="javascript:;">Separated link</a>
-							</div>
-						</div>
-					</div>
-				</div>
-				<!--end breadcrumb-->
+<div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+    <div class="breadcrumb-title pe-3">eCommerce</div>
+    <div class="ps-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 p-0">
+                <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}"><i class="bx bx-home-alt"></i></a></li>
+                <li class="breadcrumb-item active" aria-current="page">Orders</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+<!--end breadcrumb-->
 
+@if (session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
 
-        <div class="product-count d-flex align-items-center gap-3 gap-lg-4 mb-4 fw-bold flex-wrap font-text1">
-          <a href="javascript:;"><span class="me-1">All</span><span class="text-secondary">(85472)</span></a>
-          <a href="javascript:;"><span class="me-1">Pending Payment</span><span class="text-secondary">(86)</span></a>
-          <a href="javascript:;"><span class="me-1">Incomplete</span><span class="text-secondary">(76)</span></a>
-          <a href="javascript:;"><span class="me-1">Completed</span><span class="text-secondary">(8759)</span></a>
-          <a href="javascript:;"><span class="me-1">Refunded</span><span class="text-secondary">(769)</span></a>
-          <a href="javascript:;"><span class="me-1">Failed</span><span class="text-secondary">(42)</span></a>
+@if (session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
+<div class="product-count d-flex align-items-center gap-3 gap-lg-4 mb-4 fw-bold flex-wrap font-text1">
+    <a href="{{ route('admin.order') }}" class="{{ ! request('status') ? 'text-primary' : '' }}">
+        <span class="me-1">All</span><span class="text-secondary">({{ $counts['all'] }})</span>
+    </a>
+    @foreach ($statuses as $statusKey => $statusLabel)
+        <a href="{{ route('admin.order', ['status' => $statusKey]) }}" class="{{ request('status') === $statusKey ? 'text-primary' : '' }}">
+            <span class="me-1">{{ $statusLabel }}</span><span class="text-secondary">({{ $counts[$statusKey] ?? 0 }})</span>
+        </a>
+    @endforeach
+</div>
+
+<form action="{{ route('admin.order') }}" method="GET" class="row g-3 align-items-center">
+    <div class="col-auto">
+        <div class="position-relative">
+            <input class="form-control px-5" type="search" name="search" value="{{ request('search') }}" placeholder="Search Order / Customer">
+            <span class="material-symbols-outlined position-absolute ms-3 translate-middle-y start-0 top-50 fs-5">search</span>
         </div>
+    </div>
+    <div class="col-auto flex-grow-1">
+        <div class="d-flex flex-wrap gap-2">
+            <select name="status" class="form-select w-auto" onchange="this.form.submit()">
+                <option value="">All Status</option>
+                @foreach ($statuses as $statusKey => $statusLabel)
+                    <option value="{{ $statusKey }}" {{ request('status') === $statusKey ? 'selected' : '' }}>
+                        {{ $statusLabel }}
+                    </option>
+                @endforeach
+            </select>
 
-        <div class="row g-3">
-          <div class="col-auto">
-            <div class="position-relative">
-              <input class="form-control px-5" type="search" placeholder="Search Customers">
-              <span class="material-symbols-outlined position-absolute ms-3 translate-middle-y start-0 top-50 fs-5">search</span>
-            </div>
-          </div>
-          <div class="col-auto flex-grow-1 overflow-auto">
-            <div class="btn-group position-static">
-              <div class="btn-group position-static">
-                <button type="button" class="btn border btn-light dropdown-toggle px-4" data-bs-toggle="dropdown" aria-expanded="false">
-                  Payment Status
-                </button>
-                <ul class="dropdown-menu">
-                  <li><a class="dropdown-item" href="javascript:;">Action</a></li>
-                  <li><a class="dropdown-item" href="javascript:;">Another action</a></li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item" href="javascript:;">Something else here</a></li>
-                </ul>
-              </div>
-              <div class="btn-group position-static">
-                <button type="button" class="btn border btn-light dropdown-toggle px-4" data-bs-toggle="dropdown" aria-expanded="false">
-                  Completed
-                </button>
-                <ul class="dropdown-menu">
-                  <li><a class="dropdown-item" href="javascript:;">Action</a></li>
-                  <li><a class="dropdown-item" href="javascript:;">Another action</a></li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item" href="javascript:;">Something else here</a></li>
-                </ul>
-              </div>
-              <div class="btn-group position-static">
-                <button type="button" class="btn border btn-light dropdown-toggle px-4" data-bs-toggle="dropdown" aria-expanded="false">
-                  More Filters
-                </button>
-                <ul class="dropdown-menu">
-                  <li><a class="dropdown-item" href="javascript:;">Action</a></li>
-                  <li><a class="dropdown-item" href="javascript:;">Another action</a></li>
-                  <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item" href="javascript:;">Something else here</a></li>
-                </ul>
-              </div>
-            </div>  
-          </div>
-          <div class="col-auto">
-            <div class="d-flex align-items-center gap-2 justify-content-lg-end">
-               <button class="btn btn-light px-4"><i class="bi bi-box-arrow-right me-2"></i>Export</button>
-               <button class="btn btn-primary px-4"><i class="bi bi-plus-lg me-2"></i>Add Order</button>
-            </div>
-          </div>
-        </div><!--end row-->
-
-        <div class="card mt-4">
-          <div class="card-body">
-            <div class="customer-table">
-              <div class="table-responsive white-space-nowrap">
-                 <table class="table align-middle">
-                  <thead class="table-light">
-                    <tr>
-                      <th>
-                        <input class="form-check-input" type="checkbox">
-                      </th>
-                      <th>Order Id</th>
-                      <th>Price</th>
-                      <th>Customer</th>
-                      <th>Payment Status</th>
-                      <th>Completed Payment</th>
-                      <th>Delivery Type</th>
-                      <th>Date</th>
-                    </tr>
-                   </thead>
-                   <tbody>
-                     <tr>
-                       <td>
-                         <input class="form-check-input" type="checkbox">
-                       </td>
-                       <td>
-                        <a href="javascript:;">#2415</a>
-                       </td>
-                       <td>$98</td>
-                       <td>
-                        <a class="d-flex align-items-center gap-3" href="javascript:;">
-                          <div class="customer-pic">
-                            <img src="{{ asset('admin/images/avatars/01.png') }}" class="rounded-circle" width="40" height="40" alt="">
-                          </div>
-                          <p class="mb-0 customer-name fw-bold">Andrew Carry</p>
-                        </a>
-                       </td>
-                       <td><span class="lable-table bg-success-subtle text-success rounded border border-success-subtle font-text2 fw-bold">Completed<i class="bi bi-check2 ms-2"></i></span></td>
-                       <td><span class="lable-table bg-danger-subtle text-danger rounded border border-danger-subtle font-text2 fw-bold">Failed<i class="bi bi-x-lg ms-2"></i></span></td>
-                       <td>Cash on delivery</td>
-                       <td>Nov 12, 10:45 PM</td>
-                     </tr>
-                     <tr>
-                      <td>
-                        <input class="form-check-input" type="checkbox">
-                      </td>
-                      <td>
-                       <a href="javascript:;">#7845</a>
-                      </td>
-                      <td>$110</td>
-                      <td>
-                       <a class="d-flex align-items-center gap-3" href="javascript:;">
-                         <div class="customer-pic">
-                           <img src="{{ asset('admin/images/avatars/02.png') }}" class="rounded-circle" width="40" height="40" alt="">
-                         </div>
-                         <p class="mb-0 customer-name fw-bold">Andrew Carry</p>
-                       </a>
-                      </td>
-                      <td><span class="lable-table bg-warning-subtle text-warning rounded border border-warning-subtle font-text2 fw-bold">Pending<i class="bi bi-info-circle ms-2"></i></span></td>
-                      <td><span class="lable-table bg-primary-subtle text-primary rounded border border-primary-subtle font-text2 fw-bold">Completed<i class="bi bi-check2-all ms-2"></i></span></td>
-                      <td>Cash on delivery</td>
-                      <td>Nov 12, 10:45 PM</td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <input class="form-check-input" type="checkbox">
-                      </td>
-                      <td>
-                       <a href="javascript:;">#5674</a>
-                      </td>
-                      <td>$86</td>
-                      <td>
-                       <a class="d-flex align-items-center gap-3" href="javascript:;">
-                         <div class="customer-pic">
-                           <img src="{{ asset('admin/images/avatars/03.png') }}" class="rounded-circle" width="40" height="40" alt="">
-                         </div>
-                         <p class="mb-0 customer-name fw-bold">Andrew Carry</p>
-                       </a>
-                      </td>
-                      <td><span class="lable-table bg-primary-subtle text-primary rounded border border-primary-subtle font-text2 fw-bold">Completed<i class="bi bi-check2-all ms-2"></i></span></td>
-                      <td><span class="lable-table bg-danger-subtle text-danger rounded border border-danger-subtle font-text2 fw-bold">Failed<i class="bi bi-x-lg ms-2"></i></span></td>
-                      <td>Cash on delivery</td>
-                      <td>Nov 12, 10:45 PM</td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <input class="form-check-input" type="checkbox">
-                      </td>
-                      <td>
-                       <a href="javascript:;">#6678</a>
-                      </td>
-                      <td>$78</td>
-                      <td>
-                       <a class="d-flex align-items-center gap-3" href="javascript:;">
-                         <div class="customer-pic">
-                           <img src="{{ asset('admin/images/avatars/04.png') }}" class="rounded-circle" width="40" height="40" alt="">
-                         </div>
-                         <p class="mb-0 customer-name fw-bold">Andrew Carry</p>
-                       </a>
-                      </td>
-                      <td><span class="lable-table bg-success-subtle text-success rounded border border-success-subtle font-text2 fw-bold">Paid<i class="bi bi-check2 ms-2"></i></span></td>
-                      <td><span class="lable-table bg-danger-subtle text-danger rounded border border-danger-subtle font-text2 fw-bold">Failed<i class="bi bi-x-lg ms-2"></i></span></td>
-                      <td>Cash on delivery</td>
-                      <td>Nov 12, 10:45 PM</td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <input class="form-check-input" type="checkbox">
-                      </td>
-                      <td>
-                       <a href="javascript:;">#2367</a>
-                      </td>
-                      <td>$69</td>
-                      <td>
-                       <a class="d-flex align-items-center gap-3" href="javascript:;">
-                         <div class="customer-pic">
-                           <img src="{{ asset('admin/images/avatars/05.png') }}" class="rounded-circle" width="40" height="40" alt="">
-                         </div>
-                         <p class="mb-0 customer-name fw-bold">Andrew Carry</p>
-                       </a>
-                      </td>
-                      <td><span class="lable-table bg-danger-subtle text-danger rounded border border-danger-subtle font-text2 fw-bold">Failed<i class="bi bi-x-lg ms-2"></i></span></td>
-                      <td><span class="lable-table bg-warning-subtle text-warning rounded border border-warning-subtle font-text2 fw-bold">Pending<i class="bi bi-info-circle ms-2"></i></span></td>
-                      <td>Cash on delivery</td>
-                      <td>Nov 12, 10:45 PM</td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <input class="form-check-input" type="checkbox">
-                      </td>
-                      <td>
-                       <a href="javascript:;">#9870</a>
-                      </td>
-                      <td>$49</td>
-                      <td>
-                       <a class="d-flex align-items-center gap-3" href="javascript:;">
-                         <div class="customer-pic">
-                           <img src="{{ asset('admin/images/avatars/06.png') }}" class="rounded-circle" width="40" height="40" alt="">
-                         </div>
-                         <p class="mb-0 customer-name fw-bold">Andrew Carry</p>
-                       </a>
-                      </td>
-                      <td><span class="lable-table bg-danger-subtle text-danger rounded border border-danger-subtle font-text2 fw-bold">Failed<i class="bi bi-x-lg ms-2"></i></span></td>
-                      <td><span class="lable-table bg-success-subtle text-success rounded border border-success-subtle font-text2 fw-bold">Completed<i class="bi bi-check2 ms-2"></i></span></td>
-                      <td>Cash on delivery</td>
-                      <td>Nov 12, 10:45 PM</td>
-                    </tr>
-                    <tr>
-                      <td>
-                        <input class="form-check-input" type="checkbox">
-                      </td>
-                      <td>
-                       <a href="javascript:;">#3456</a>
-                      </td>
-                      <td>$65</td>
-                      <td>
-                       <a class="d-flex align-items-center gap-3" href="javascript:;">
-                         <div class="customer-pic">
-                           <img src="{{ asset('admin/images/avatars/07.png') }}" class="rounded-circle" width="40" height="40" alt="">
-                         </div>
-                         <p class="mb-0 customer-name fw-bold">Andrew Carry</p>
-                       </a>
-                      </td>
-                      <td><span class="lable-table bg-success-subtle text-success rounded border border-success-subtle font-text2 fw-bold">Completed<i class="bi bi-check2 ms-2"></i></span></td>
-                      <td><span class="lable-table bg-danger-subtle text-danger rounded border border-danger-subtle font-text2 fw-bold">Failed<i class="bi bi-x-lg ms-2"></i></span></td>
-                      <td>Cash on delivery</td>
-                      <td>Nov 12, 10:45 PM</td>
-                    </tr>
-
-                    
-                   </tbody>
-                 </table>
-              </div>
-            </div>
-          </div>
+            @if (request()->hasAny(['search', 'status']))
+                <a href="{{ route('admin.order') }}" class="btn btn-light border">Reset</a>
+            @endif
         </div>
+    </div>
+</form><!--end row-->
+
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="customer-table">
+            <div class="table-responsive white-space-nowrap">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order Number</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($orders as $order)
+                            <tr>
+                                <td>
+                                    <a href="{{ route('admin.order.show', $order) }}" class="fw-bold">#{{ $order->order_number }}</a>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-column">
+                                        <span class="fw-bold">{{ $order->recipient_name }}</span>
+                                        <small class="text-secondary">{{ $order->city }} &bull; {{ $order->recipient_phone }}</small>
+                                    </div>
+                                </td>
+                                <td>{{ $order->items_count }} item</td>
+                                <td class="fw-bold">{{ $order->formatted_total }}</td>
+                                <td>
+                                    <span class="lable-table rounded border font-text2 fw-bold {{ $order->admin_badge_class }}">
+                                        {{ $order->status_label }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <form action="{{ route('admin.order.update-status', $order) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="status" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                                            @foreach ($statuses as $statusKey => $statusLabel)
+                                                <option value="{{ $statusKey }}" {{ $order->status === $statusKey ? 'selected' : '' }}>
+                                                    {{ $statusLabel }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>{{ $order->created_at?->format('M d, Y H:i') }}</td>
+                                <td>
+                                    <a href="{{ route('admin.order.show', $order) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye me-1"></i>Detail
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="text-center py-4 text-secondary">
+                                    Belum ada pesanan masuk.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($orders->hasPages())
+                <div class="mt-3">
+                    {{ $orders->links('pagination::bootstrap-5') }}
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
 @endsection

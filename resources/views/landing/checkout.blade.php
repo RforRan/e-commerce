@@ -1,114 +1,103 @@
 @extends('layouts.landing.app')
 
-@section('title', 'Checkout - Fashi')
+@section('title', 'Checkout - FashStore')
 
 @section('content')
-<!-- Breadcrumb Section Begin -->
+    <!-- Breadcrumb Section Begin -->
     <div class="breacrumb-section">
         <div class="container">
             <div class="row">
                 <div class="col-lg-12">
                     <div class="breadcrumb-text product-more">
                         <a href="{{ route('landing.index') }}"><i class="fa fa-home"></i> Home</a>
-                        <a href="{{ route('landing.shop') }}">Shop</a>
+                        <a href="{{ route('landing.cart') }}">Shopping Cart</a>
                         <span>Check Out</span>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- Breadcrumb Section Begin -->
+    <!-- Breadcrumb Section End -->
 
-    <!-- Shopping Cart Section Begin -->
+    <!-- Checkout Section Begin -->
     <section class="checkout-section spad">
         <div class="container">
-            <form action="#" class="checkout-form">
+            @if ($errors->any())
+                <div class="alert alert-danger mb-4">
+                    <ul class="mb-0 pl-3">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('landing.checkout.store') }}" method="POST" class="checkout-form">
+                @csrf
                 <div class="row">
                     <div class="col-lg-6">
-                        <div class="checkout-content">
-                            <a href="#" class="content-btn">Click Here To Login</a>
-                        </div>
-                        <h4>Biiling Details</h4>
+                        <h4>Shipping &amp; Billing Details</h4>
                         <div class="row">
-                            <div class="col-lg-6">
-                                <label for="fir">First Name<span>*</span></label>
-                                <input type="text" id="fir">
-                            </div>
-                            <div class="col-lg-6">
-                                <label for="last">Last Name<span>*</span></label>
-                                <input type="text" id="last">
-                            </div>
                             <div class="col-lg-12">
-                                <label for="cun-name">Company Name</label>
-                                <input type="text" id="cun-name">
-                            </div>
-                            <div class="col-lg-12">
-                                <label for="cun">Country<span>*</span></label>
-                                <input type="text" id="cun">
-                            </div>
-                            <div class="col-lg-12">
-                                <label for="street">Street Address<span>*</span></label>
-                                <input type="text" id="street" class="street-first">
-                                <input type="text">
-                            </div>
-                            <div class="col-lg-12">
-                                <label for="zip">Postcode / ZIP (optional)</label>
-                                <input type="text" id="zip">
-                            </div>
-                            <div class="col-lg-12">
-                                <label for="town">Town / City<span>*</span></label>
-                                <input type="text" id="town">
+                                <label for="recipient_name">Recipient Full Name<span>*</span></label>
+                                <input type="text" id="recipient_name" name="recipient_name"
+                                       value="{{ old('recipient_name', $user->name) }}" required>
                             </div>
                             <div class="col-lg-6">
-                                <label for="email">Email Address<span>*</span></label>
-                                <input type="text" id="email">
+                                <label for="recipient_email">Email Address<span>*</span></label>
+                                <input type="email" id="recipient_email" name="recipient_email"
+                                       value="{{ old('recipient_email', $user->email) }}" required>
                             </div>
                             <div class="col-lg-6">
-                                <label for="phone">Phone<span>*</span></label>
-                                <input type="text" id="phone">
+                                <label for="recipient_phone">Phone<span>*</span></label>
+                                <input type="text" id="recipient_phone" name="recipient_phone"
+                                       value="{{ old('recipient_phone', $user->phone) }}" placeholder="+628..." required>
                             </div>
                             <div class="col-lg-12">
-                                <div class="create-item">
-                                    <label for="acc-create">
-                                        Create an account?
-                                        <input type="checkbox" id="acc-create">
-                                        <span class="checkmark"></span>
-                                    </label>
-                                </div>
+                                <label for="shipping_address">Street Address<span>*</span></label>
+                                <input type="text" id="shipping_address" name="shipping_address"
+                                       value="{{ old('shipping_address', $user->shipping_address) }}" placeholder="Nama jalan, nomor rumah, RT/RW" required>
+                            </div>
+                            <div class="col-lg-6">
+                                <label for="city">Town / City<span>*</span></label>
+                                <input type="text" id="city" name="city"
+                                       value="{{ old('city', $user->city) }}" placeholder="Semarang" required>
+                            </div>
+                            <div class="col-lg-6">
+                                <label for="postal_code">Postcode / ZIP (optional)</label>
+                                <input type="text" id="postal_code" name="postal_code"
+                                       value="{{ old('postal_code', $user->postal_code) }}">
+                            </div>
+                            <div class="col-lg-12">
+                                <label for="notes">Order Notes (optional)</label>
+                                <input type="text" id="notes" name="notes"
+                                       value="{{ old('notes') }}" placeholder="Catatan pengiriman (opsional)">
                             </div>
                         </div>
                     </div>
+
                     <div class="col-lg-6">
-                        <div class="checkout-content">
-                            <input type="text" placeholder="Enter Your Coupon Code">
-                        </div>
                         <div class="place-order">
                             <h4>Your Order</h4>
                             <div class="order-total">
                                 <ul class="order-table">
                                     <li>Product <span>Total</span></li>
-                                    <li class="fw-normal">Combination x 1 <span>$60.00</span></li>
-                                    <li class="fw-normal">Combination x 1 <span>$60.00</span></li>
-                                    <li class="fw-normal">Combination x 1 <span>$120.00</span></li>
-                                    <li class="fw-normal">Subtotal <span>$240.00</span></li>
-                                    <li class="total-price">Total <span>$240.00</span></li>
+                                    @foreach ($cartItems as $item)
+                                        <li class="fw-normal">
+                                            {{ $item->product->name }}
+                                            @if ($item->size) ({{ $item->size }}) @endif
+                                            x {{ $item->quantity }}
+                                            <span>{{ $item->formatted_subtotal }}</span>
+                                        </li>
+                                    @endforeach
+                                    <li class="fw-normal">Subtotal <span>{{ $formattedSubtotal }}</span></li>
+                                    <li class="total-price">Total <span>{{ $formattedSubtotal }}</span></li>
                                 </ul>
-                                <div class="payment-check">
-                                    <div class="pc-item">
-                                        <label for="pc-check">
-                                            Cheque Payment
-                                            <input type="checkbox" id="pc-check">
-                                            <span class="checkmark"></span>
-                                        </label>
-                                    </div>
-                                    <div class="pc-item">
-                                        <label for="pc-paypal">
-                                            Paypal
-                                            <input type="checkbox" id="pc-paypal">
-                                            <span class="checkmark"></span>
-                                        </label>
-                                    </div>
-                                </div>
+
+                                <p class="text-muted small mb-4">
+                                    Pesanan akan dibuat dengan status <strong>Pending</strong>. Pembayaran akan dikonfigurasi pada tahap selanjutnya.
+                                </p>
+
                                 <div class="order-btn">
                                     <button type="submit" class="site-btn place-btn">Place Order</button>
                                 </div>
@@ -119,39 +108,5 @@
             </form>
         </div>
     </section>
-    <!-- Shopping Cart Section End -->
-
-    <!-- Partner Logo Section Begin -->
-    <div class="partner-logo">
-        <div class="container">
-            <div class="logo-carousel owl-carousel">
-                <div class="logo-item">
-                    <div class="tablecell-inner">
-                        <img src="{{ asset('landing/img/logo-carousel/logo-1.png') }}" alt="">
-                    </div>
-                </div>
-                <div class="logo-item">
-                    <div class="tablecell-inner">
-                        <img src="{{ asset('landing/img/logo-carousel/logo-2.png') }}" alt="">
-                    </div>
-                </div>
-                <div class="logo-item">
-                    <div class="tablecell-inner">
-                        <img src="{{ asset('landing/img/logo-carousel/logo-3.png') }}" alt="">
-                    </div>
-                </div>
-                <div class="logo-item">
-                    <div class="tablecell-inner">
-                        <img src="{{ asset('landing/img/logo-carousel/logo-4.png') }}" alt="">
-                    </div>
-                </div>
-                <div class="logo-item">
-                    <div class="tablecell-inner">
-                        <img src="{{ asset('landing/img/logo-carousel/logo-5.png') }}" alt="">
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Partner Logo Section End -->
+    <!-- Checkout Section End -->
 @endsection

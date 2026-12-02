@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Product;
 use Database\Seeders\CategorySeeder;
@@ -18,6 +19,13 @@ class AdminProductCrudTest extends TestCase
     {
         parent::setUp();
         $this->seed(CategorySeeder::class);
+
+        $admin = Admin::query()->create([
+            'name' => 'Test Admin',
+            'email' => 'admin@test.com',
+            'password' => 'password123',
+        ]);
+        $this->actingAs($admin, 'admin');
     }
 
     public function test_category_seeder_only_creates_men_and_women(): void

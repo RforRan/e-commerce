@@ -35,10 +35,10 @@
                     <div class="footer-widget">
                         <h5>My Account</h5>
                         <ul>
-                            <li><a href="{{ route('landing.product') }}">Product</a></li>
-                            <li><a href="{{ route('landing.contact') }}">Contact</a></li>
+                            <li><a href="{{ route('landing.profile') }}">My Account</a></li>
+                            <li><a href="{{ route('landing.orders.index') }}">My Orders</a></li>
+                            <li><a href="{{ route('landing.wishlist') }}">Wishlist</a></li>
                             <li><a href="{{ route('landing.cart') }}">Shopping Cart</a></li>
-                            <li><a href="{{ route('landing.shop') }}">Shop</a></li>
                         </ul>
                     </div>
                 </div>
