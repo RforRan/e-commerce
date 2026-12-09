@@ -78,8 +78,6 @@
                     </li>
                     <li> <a href="{{ route('admin.order') }}"><span class="material-symbols-outlined">arrow_right</span>Orders</a>
                     </li>
-                    <li> <a href="ecommerce-customer-details.html"><span class="material-symbols-outlined">arrow_right</span>Order Details</a>
-                    </li>
                   </ul>
                 </li>
                 <li>
@@ -332,8 +330,8 @@
                    <img src="{{ asset('admin/images/avatars/01.png') }}" alt="">
                 </div>
                 <div class="user-info">
-                  <h5 class="mb-0 user-name">Jhon Maxwell</h5>
-                  <p class="mb-0 user-designation">UI Engineer</p>
+                  <h5 class="mb-0 user-name">{{ auth('admin')->user()?->name ?? 'Admin' }}</h5>
+                  <p class="mb-0 user-designation">Administrator</p>
                 </div>
               </div>
               <ul class="dropdown-menu dropdown-menu-end">
@@ -360,9 +358,13 @@
                 <li>
                   <div class="dropdown-divider mb-0"></div>
                 </li>
-                <li><a class="dropdown-item" href="javascript:;"><span class="material-symbols-outlined me-2">
-                  logout
-                  </span><span>Logout</span></a>
+                <li>
+                  <form action="{{ route('admin.logout') }}" method="POST" class="m-0">
+                    @csrf
+                    <button type="submit" class="dropdown-item">
+                      <span class="material-symbols-outlined me-2">logout</span><span>Logout</span>
+                    </button>
+                  </form>
                 </li>
               </ul>
           </div>

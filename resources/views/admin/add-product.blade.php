@@ -115,10 +115,13 @@
                         <h5 class="mb-3">Inventory</h5>
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
-                                <label for="regularPrice" class="form-label fw-bold">Regular Price <span class="text-danger">*</span></label>
-                                <input type="number" step="0.01" min="0" name="regular_price" id="regularPrice"
-                                       class="form-control @error('regular_price') is-invalid @enderror"
-                                       value="{{ old('regular_price', $product?->regular_price) }}" placeholder="0.00" required>
+                                <label for="regularPrice" class="form-label fw-bold">Regular Price (Rp) <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">Rp</span>
+                                    <input type="number" step="1" min="0" name="regular_price" id="regularPrice"
+                                           class="form-control @error('regular_price') is-invalid @enderror"
+                                           value="{{ old('regular_price', $product ? (int) $product->regular_price : '') }}" placeholder="150000" required>
+                                </div>
                             </div>
                             <div class="col-12 col-md-6">
                                 <label for="productStock" class="form-label fw-bold">Stock <span class="text-danger">*</span></label>

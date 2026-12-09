@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\FormatsRupiah;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -9,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
+    use FormatsRupiah;
     protected $fillable = [
         'category_id',
         'name',
@@ -47,5 +50,22 @@ class Product extends Model
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class);
+    }
+
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query->where('status', 'published');
+    }
+
+    public function getFormattedPriceAttribute(): string
+    {
+        return self::formatRupiah($this->regular_price);
+    }
+
+    public function getThumbnailUrlAttribute(): string
+    {
+        return $this->thumbnail
+            ? asset('storage/' . $this->thumbnail)
+            : asset('landing/img/products/product-1.jpg');
     }
 }
