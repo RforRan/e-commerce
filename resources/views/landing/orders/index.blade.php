@@ -38,7 +38,8 @@
                                         <th>Tanggal</th>
                                         <th>Total Item</th>
                                         <th>Total Harga</th>
-                                        <th>Status</th>
+                                        <th>Status Order</th>
+                                        <th>Pembayaran</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
@@ -51,6 +52,9 @@
                                             <td>{{ $order->formatted_total }}</td>
                                             <td>
                                                 <span class="badge {{ $order->landing_badge_class }} text-uppercase">{{ $order->status_label }}</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge {{ $order->landing_payment_badge_class }} text-uppercase">{{ $order->payment_status_label }}</span>
                                             </td>
                                             <td>
                                                 <a href="{{ route('landing.orders.show', $order) }}" class="btn btn-sm btn-outline-dark">Detail</a>

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminControllerChart;
+use App\Http\Controllers\Admin\AdminControllerCustomer;
 use App\Http\Controllers\Admin\AdminControllerDashboard;
 use App\Http\Controllers\Admin\AdminControllerData;
 use App\Http\Controllers\Admin\AdminControllerOrder;
@@ -13,10 +14,12 @@ use App\Http\Controllers\Landing\CheckoutController;
 use App\Http\Controllers\Landing\ContactController;
 use App\Http\Controllers\Landing\HomeController;
 use App\Http\Controllers\Landing\OrderController;
+use App\Http\Controllers\Landing\OrderPaymentController;
 use App\Http\Controllers\Landing\ProductController;
 use App\Http\Controllers\Landing\ProfileController;
 use App\Http\Controllers\Landing\ShopController;
 use App\Http\Controllers\Landing\WishlistController;
+use App\Http\Controllers\Webhook\MidtransWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // Public Landing Routes
@@ -54,12 +57,17 @@ Route::middleware('auth:web')->group(function () {
     Route::patch('/cart', [CartController::class, 'update'])->name('landing.cart.update');
     Route::delete('/cart/{cartItem}', [CartController::class, 'destroy'])->name('landing.cart.destroy');
 
-    // Checkout & Orders (without payment gateway yet)
+    // Checkout & Orders (Midtrans Snap Sandbox)
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('landing.checkout');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('landing.checkout.store');
     Route::get('/orders', [OrderController::class, 'index'])->name('landing.orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('landing.orders.show');
+    Route::post('/orders/{order}/pay', [OrderPaymentController::class, 'pay'])->name('landing.orders.pay');
+    Route::post('/orders/{order}/payment-sync', [OrderPaymentController::class, 'sync'])->name('landing.orders.payment-sync');
 });
+
+// External Payment Gateway Webhooks (CSRF-exempt in bootstrap/app.php)
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');
 
 // Admin Routes (Guard: admin)
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -83,8 +91,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/order', [AdminControllerOrder::class, 'index'])->name('order');
         Route::get('/order/{order}', [AdminControllerOrder::class, 'show'])->name('order.show');
         Route::patch('/order/{order}/status', [AdminControllerOrder::class, 'updateStatus'])->name('order.update-status');
+        Route::get('/customers', [AdminControllerCustomer::class, 'index'])->name('customers');
+        Route::get('/customers/{user}', [AdminControllerCustomer::class, 'show'])->name('customers.show');
         Route::get('/chart', [AdminControllerChart::class, 'index'])->name('chart');
         Route::get('/data', [AdminControllerData::class, 'index'])->name('data');
+        Route::get('/data/export', [AdminControllerData::class, 'export'])->name('data.export');
         Route::get('/profile', [AdminControllerProfile::class, 'index'])->name('profile');
     });
 });

@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Models\Order;
-use App\Models\Product;
-use App\Models\ProductVariant;
+use App\Services\OrderStockService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,6 +14,9 @@ use RuntimeException;
 
 class AdminControllerOrder extends Controller
 {
+    public function __construct(private readonly OrderStockService $stockService)
+    {
+    }
     public function index(Request $request): View
     {
         $query = Order::query()
@@ -80,9 +82,9 @@ class AdminControllerOrder extends Controller
                 }
 
                 if ($oldStatus !== 'cancelled' && $newStatus === 'cancelled') {
-                    $this->restoreOrderStock($lockedOrder);
+                    $this->stockService->restore($lockedOrder);
                 } elseif ($oldStatus === 'cancelled' && $newStatus !== 'cancelled') {
-                    $this->deductOrderStock($lockedOrder);
+                    $this->stockService->deduct($lockedOrder);
                 }
 
                 $lockedOrder->update(['status' => $newStatus]);
@@ -92,56 +94,5 @@ class AdminControllerOrder extends Controller
         }
 
         return back()->with('success', "Status pesanan {$order->order_number} berhasil diperbarui menjadi " . Order::STATUSES[$newStatus] . '.');
-    }
-
-    private function restoreOrderStock(Order $order): void
-    {
-        foreach ($order->items as $item) {
-            if (! $item->product_id) {
-                continue;
-            }
-
-            $product = Product::query()->lockForUpdate()->find($item->product_id);
-            $product?->increment('stock', $item->quantity);
-
-            if ($item->size !== null) {
-                $variant = ProductVariant::query()
-                    ->where('product_id', $item->product_id)
-                    ->where('size', $item->size)
-                    ->lockForUpdate()
-                    ->first();
-                $variant?->increment('stock', $item->quantity);
-            }
-        }
-    }
-
-    private function deductOrderStock(Order $order): void
-    {
-        foreach ($order->items as $item) {
-            if (! $item->product_id) {
-                throw new RuntimeException("Produk {$item->product_name} sudah dihapus sehingga pesanan tidak dapat diaktifkan kembali.");
-            }
-
-            $product = Product::query()->lockForUpdate()->find($item->product_id);
-            if (! $product || $product->stock < $item->quantity) {
-                throw new RuntimeException("Stok {$item->product_name} tidak mencukupi untuk mengaktifkan kembali pesanan.");
-            }
-
-            if ($item->size !== null) {
-                $variant = ProductVariant::query()
-                    ->where('product_id', $item->product_id)
-                    ->where('size', $item->size)
-                    ->lockForUpdate()
-                    ->first();
-
-                if (! $variant || $variant->stock < $item->quantity) {
-                    throw new RuntimeException("Stok {$item->product_name} ukuran {$item->size} tidak mencukupi.");
-                }
-
-                $variant->decrement('stock', $item->quantity);
-            }
-
-            $product->decrement('stock', $item->quantity);
-        }
     }
 }

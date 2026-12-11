@@ -95,7 +95,7 @@
                                 </ul>
 
                                 <p class="text-muted small mb-4">
-                                    Pesanan akan dibuat dengan status <strong>Pending</strong>. Pembayaran akan dikonfigurasi pada tahap selanjutnya.
+                                    Pesanan dibuat dengan status <strong>Pending</strong>. Setelah klik <em>Place Order</em>, Anda dapat langsung membayar lewat <strong>Midtrans Sandbox</strong> (QRIS, DANA, GoPay, Virtual Account).
                                 </p>
 
                                 <div class="order-btn">

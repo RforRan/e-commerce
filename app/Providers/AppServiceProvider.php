@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\CartItem;
 use App\Models\Concerns\FormatsRupiah;
+use App\Models\Order;
 use App\Models\Wishlist;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -64,5 +65,37 @@ class AppServiceProvider extends ServiceProvider
                 $view->with($request->attributes->get('landing_header_summary'));
             }
         );
+
+        View::composer('layouts.admin.header', function ($view): void {
+            if (! Auth::guard('admin')->check()) {
+                $view->with([
+                    'adminPendingOrdersCount' => 0,
+                    'adminLatestNotifications' => collect(),
+                ]);
+
+                return;
+            }
+
+            $request = request();
+            if (! $request->attributes->has('admin_header_summary')) {
+                $pendingCount = Order::query()->where('status', 'pending')->count();
+                $latestOrders = Order::query()
+                    ->with('user')
+                    ->where(function ($q) {
+                        $q->where('status', 'pending')
+                            ->orWhere('payment_status', 'paid');
+                    })
+                    ->latest()
+                    ->take(5)
+                    ->get();
+
+                $request->attributes->set('admin_header_summary', [
+                    'adminPendingOrdersCount' => $pendingCount,
+                    'adminLatestNotifications' => $latestOrders,
+                ]);
+            }
+
+            $view->with($request->attributes->get('admin_header_summary'));
+        });
     }
 }

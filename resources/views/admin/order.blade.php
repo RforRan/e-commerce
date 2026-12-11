@@ -78,6 +78,7 @@
                             <th>Customer</th>
                             <th>Items</th>
                             <th>Total</th>
+                            <th>Payment</th>
                             <th>Status</th>
                             <th>Update Status</th>
                             <th>Date</th>
@@ -98,6 +99,14 @@
                                 </td>
                                 <td>{{ $order->items_count }} item</td>
                                 <td class="fw-bold">{{ $order->formatted_total }}</td>
+                                <td>
+                                    <span class="lable-table rounded border font-text2 fw-bold {{ $order->admin_payment_badge_class }}">
+                                        {{ $order->payment_status_label }}
+                                    </span>
+                                    @if ($order->payment_method)
+                                        <small class="d-block text-secondary text-uppercase">{{ str_replace('_', ' ', $order->payment_method) }}</small>
+                                    @endif
+                                </td>
                                 <td>
                                     <span class="lable-table rounded border font-text2 fw-bold {{ $order->admin_badge_class }}">
                                         {{ $order->status_label }}
@@ -125,7 +134,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-4 text-secondary">
+                                <td colspan="9" class="text-center py-4 text-secondary">
                                     Belum ada pesanan masuk.
                                 </td>
                             </tr>

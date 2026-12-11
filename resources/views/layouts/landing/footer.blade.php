@@ -10,7 +10,7 @@
                         <ul>
                             <li>Address: Semarang City, Central Java, Indonesia</li>
                             <li>Phone: +628123456789</li>
-                            <li>Email: ecommerce@gmail.com</li>
+                            <li>Email: fashstore@gmail.com</li>
                         </ul>
                         <div class="footer-social">
                             <a href="#"><i class="fa fa-facebook"></i></a>
@@ -59,12 +59,7 @@
                 <div class="row">
                     <div class="col-lg-12">
                         <div class="copyright-text">
-                            <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved | This template is made with <i class="fa fa-heart-o" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
-<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-                        </div>
-                        <div class="payment-pic">
-                            <img src="{{ asset('landing/img/payment-method.png') }}" alt="">
+                            Copyright &copy; {{ date('Y') }} FashStore. All rights reserved.
                         </div>
                     </div>
                 </div>

@@ -123,6 +123,24 @@
                                 {{ $order->status_label }}
                             </span>
                         </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <p class="fw-semi-bold mb-0">Pembayaran :</p>
+                            <span class="lable-table rounded border font-text2 fw-bold {{ $order->admin_payment_badge_class }}">
+                                {{ $order->payment_status_label }}
+                            </span>
+                        </div>
+                        @if ($order->payment_method)
+                            <div class="d-flex justify-content-between mb-2">
+                                <p class="fw-semi-bold mb-0">Metode Bayar :</p>
+                                <p class="fw-semi-bold mb-0 text-uppercase">{{ str_replace('_', ' ', $order->payment_method) }}</p>
+                            </div>
+                        @endif
+                        @if ($order->paid_at)
+                            <div class="d-flex justify-content-between mb-2">
+                                <p class="fw-semi-bold mb-0">Dibayar Pada :</p>
+                                <p class="fw-semi-bold mb-0">{{ $order->paid_at->format('d M Y, H:i') }}</p>
+                            </div>
+                        @endif
                     </div>
                     <div class="d-flex justify-content-between border-top pt-3 mt-3">
                         <h5 class="mb-0 fw-bold">Total :</h5>
